@@ -2,85 +2,83 @@
 
 declare(strict_types=1);
 /**
- * Ceon Back In Stock Notifications common Subscribe form for product info pages.
+ * Back In Stock Notifications subscribe form, rendered on the product info page.
  *
- * Allows users to unsubscribe from a "Back In Stock" notification list for a given product.
+ * Standard Zen Cart template style: plain PHP + zen_draw_* helpers. Replaces the
+ * former CeonXHTMLHiTemplate placeholder engine and its
+ * inc.html.back_in_stock_notifications.html parts file (part
+ * "PRODUCT_INFO_BACK_IN_STOCK_NOTIFICATION_FORM").
+ *
+ * Markup (ids/classes/anchor) is preserved so existing CSS and the
+ * #back_in_stock_notification_form anchor keep working.
+ *
+ * Included from zcObserverBisnSoldOutLink via tpl_product_info_display_BISN.php;
+ * all variables below arrive from global scope:
+ *
+ * @var bool   $back_in_stock_notification_build_form
+ * @var string $products_name
+ * @var string $request_type
+ * @var string $back_in_stock_notification_form_customer_name            pre-escaped
+ * @var string $back_in_stock_notification_form_customer_email           pre-escaped
+ * @var string $back_in_stock_notification_form_customer_email_confirmation pre-escaped
  *
  * @package     ceon_back_in_stock_notifications
- * @author      Conor Kerr <zen-cart.back-in-stock-notifications@dev.ceon.net>
- * @copyright   Copyright 2004-2012 Ceon
- * @copyright   Portions Copyright 2003-2006 Zen Cart Development Team
- * @copyright   Portions Copyright 2003 osCommerce
- * @link        https://dev.ceon.net/web/zen-cart/back-in-stock-notifications
- * @license     http://www.gnu.org/copyleft/gpl.html   GNU Public License V2.0
- * @version     $Id: header_php.php 2024 01 20 torvista
+ * @copyright   Portions Copyright 2003-2026 Zen Cart Development Team
+ * @license     https://www.gnu.org/copyleft/gpl.html GNU Public License V2.0
+ * @version     $Id: plugin_bisn_product_info_subscribe_form.php 2026-08-22 OldNGrey BMH Ver4.0
  */
 
-if (!empty($back_in_stock_notification_build_form)) {
-    // Build the notification request form
-
-    /**
-     * Load the template class
-     */
-    require_once(DIR_FS_CATALOG . DIR_WS_CLASSES . 'class.CeonXHTMLHiTemplate.php');
-
-    // Load in and extract the template parts for Back In Stock Notification functionality
-    $bisn_template_filename = $template->get_template_dir('inc.html.back_in_stock_notifications.html', DIR_WS_TEMPLATE, $current_page_base, 'templates' ) . '/' . 'inc.html.back_in_stock_notifications.html';
-
-    $bisn_template = new CeonXHTMLHiTemplate($bisn_template_filename);
-
-    $bisn_template_parts = $bisn_template->extractTemplateParts();
-
-    $back_in_stock_notification_form = new CeonXHTMLHiTemplate();
-
-    // Load in the source for the form
-    $back_in_stock_notification_form->setXHTMLSource($bisn_template_parts['PRODUCT_INFO_BACK_IN_STOCK_NOTIFICATION_FORM']);
-
-    // Add the form action, titles, labels and button
-    $form_start_tag = zen_draw_form('back_in_stock_notification', zen_href_link(FILENAME_BACK_IN_STOCK_NOTIFICATION_SUBSCRIBE, zen_get_all_get_params(), $request_type), 'POST');
-
-    $back_in_stock_notification_form->setVariable('back_in_stock_notification_form_start_tag', $form_start_tag);
-
-    $product_back_in_stock_notification_form_title = BACK_IN_STOCK_NOTIFICATION_TEXT_FORM_TITLE;
-
-    $back_in_stock_notification_form->setVariable('title', $product_back_in_stock_notification_form_title);
-
-    $name_label = BACK_IN_STOCK_NOTIFICATION_TEXT_FORM_ENTRY_NAME;
-    $email_label = BACK_IN_STOCK_NOTIFICATION_TEXT_FORM_ENTRY_EMAIL;
-    $email_confirmation_label = BACK_IN_STOCK_NOTIFICATION_TEXT_FORM_ENTRY_CONFIRM_EMAIL;
-
-    $back_in_stock_notification_form->setVariable('name_label', $name_label);
-    $back_in_stock_notification_form->setVariable('email_label', $email_label);
-    $back_in_stock_notification_form->setVariable('email_confirmation_label', $email_confirmation_label);
-
-    $submit_button = zen_image_submit(BUTTON_IMAGE_NOTIFY_ME, BUTTON_NOTIFY_ME_ALT, 'name="notify_me"');
-    $back_in_stock_notification_form->setVariable('submit_button', $submit_button);
-
-    // Add in the introductory text
-    $intro_text = sprintf(
-        BACK_IN_STOCK_NOTIFICATION_TEXT_FORM_INTRO,
-        htmlentities($products_name, ENT_COMPAT, CHARSET)
-    );
-    $notice_text = BACK_IN_STOCK_NOTIFICATION_TEXT_FORM_NOTICE;
-
-    $back_in_stock_notification_form->setVariable('intro', $intro_text);
-    $back_in_stock_notification_form->setVariable('notice', $notice_text);
-
-    // Add the customer's details to the form (empty unless logged in)
-    $back_in_stock_notification_form->setVariable('name', $back_in_stock_notification_form_customer_name);
-    $back_in_stock_notification_form->setVariable('email', $back_in_stock_notification_form_customer_email);
-    $back_in_stock_notification_form->setVariable('cofnospam', $back_in_stock_notification_form_customer_email_confirmation);
-
-    // Google reCaptcha: https://github.com/torvista/Zen_Cart-Google_reCAPTCHA
-    if (defined('GOOGLE_RECAPTCHA_BISN_SUBSCRIBE') && GOOGLE_RECAPTCHA_BISN_SUBSCRIBE === 'true') {
-        $reCaptcha = recaptcha_get_html(false, 'light', 'normal', 'margin:5px');
-        $back_in_stock_notification_form->setVariable('reCaptcha', $reCaptcha);
-    } else {
-        $back_in_stock_notification_form->setVariable('reCaptcha', '<!-- Google reCaptcha: not used/enabled -->');
-    }
-
-    print $back_in_stock_notification_form->getXHTMLSource();
-
-} else {
-    echo '<!-- BISN form not generated (link is null) -->';
+if (empty($back_in_stock_notification_build_form)) {
+    return;
 }
+
+// Pre-escaped upstream by zcObserverBackInStockNotificationsProductInfo
+$name_value = $back_in_stock_notification_form_customer_name ?? '';
+$email_value = $back_in_stock_notification_form_customer_email ?? '';
+$email_confirmation_value = $back_in_stock_notification_form_customer_email_confirmation ?? '';
+
+$intro_text = sprintf(
+    BACK_IN_STOCK_NOTIFICATION_TEXT_FORM_INTRO,
+    htmlentities($products_name, ENT_COMPAT, CHARSET)
+);
+
+echo zen_draw_form(
+    'back_in_stock_notification',
+    zen_href_link(
+        FILENAME_BACK_IN_STOCK_NOTIFICATION_SUBSCRIBE,
+        zen_get_all_get_params(),
+        $request_type
+    ),
+    'POST'
+);
+?>
+<a id="back_in_stock_notification_form"></a>
+<fieldset>
+    <legend><?= BACK_IN_STOCK_NOTIFICATION_TEXT_FORM_TITLE ?></legend>
+    <p><?= $intro_text ?></p>
+    <p><?= BACK_IN_STOCK_NOTIFICATION_TEXT_FORM_NOTICE ?></p>
+
+    <label class="inputLabel" for="name"><?= BACK_IN_STOCK_NOTIFICATION_TEXT_FORM_ENTRY_NAME ?>:</label>
+    <input type="text" size="25" minlength="5" maxlength="64" name="name" id="name" autocomplete="name" required value="<?= $name_value ?>">
+    <br class="clearBoth">
+
+    <label class="inputLabel" for="email"><?= BACK_IN_STOCK_NOTIFICATION_TEXT_FORM_ENTRY_EMAIL ?>:</label>
+    <input type="email" size="35" maxlength="96" name="email" id="email" autocomplete="email" required value="<?= $email_value ?>">
+    <br class="clearBoth">
+
+    <label class="inputLabel" for="email_confirmation"><?= BACK_IN_STOCK_NOTIFICATION_TEXT_FORM_ENTRY_CONFIRM_EMAIL ?>:</label>
+    <input type="email" size="35" maxlength="96" name="cofnospam" id="email_confirmation" autocomplete="email" required value="<?= $email_confirmation_value ?>">
+    <br class="clearBoth">
+
+<?php
+// Google reCaptcha: https://github.com/torvista/Zen_Cart-Google_reCAPTCHA
+if (defined('GOOGLE_RECAPTCHA_BISN_SUBSCRIBE') && GOOGLE_RECAPTCHA_BISN_SUBSCRIBE === 'true') {
+    echo recaptcha_get_html(false, 'light', 'normal', 'margin:5px');
+} else {
+    echo '<!-- Google reCaptcha: not used/enabled -->';
+}
+?>
+    <div class="buttonRow forward"><?= zen_image_submit(BUTTON_IMAGE_NOTIFY_ME, BUTTON_NOTIFY_ME_ALT, 'name="notify_me"') ?></div>
+    <input type="hidden" name="notify_me" value="true">
+</fieldset>
+<?= '</form>' ?>

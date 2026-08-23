@@ -15,6 +15,7 @@ class ScriptedInstaller extends ScriptedInstallBase
 {
     private string $configGroupTitle = 'Back In Stock Notifications';
     public const BISN_CURRENT_VERSION = '4.0.0';
+    private ?string $purgeLogFile = null;
    // protected int $configurationGroupId;
 
     protected function executeInstall()
@@ -92,7 +93,7 @@ class ScriptedInstaller extends ScriptedInstallBase
         foreach ($iterator as $fileinfo) {
             $files[] = [
                 'source' => $fileinfo->getPathname(),
-                'subpath' => str_replace('\\', '/', substr($fileinfo->getPath(), strlen($sourceDir))),
+                'subpath' => str_replace('//', '/', substr($fileinfo->getPath(), strlen($sourceDir))),
                 'filename' => $fileinfo->getFilename(),
             ];
         }
@@ -170,7 +171,9 @@ class ScriptedInstaller extends ScriptedInstallBase
                 );
                 continue;
             }
-            @unlink($targetFile);
+            if (!@unlink($targetFile)) {
+                $this->reportPurgeFailure($targetFile);
+            }
         }
     }
 
@@ -178,15 +181,21 @@ class ScriptedInstaller extends ScriptedInstallBase
     {
         $filesToDelete = [
             DIR_FS_ADMIN . 'back_in_stock_notifications.php',
+            DIR_FS_ADMIN . 'images/ceon-button-logo.png',
+            DIR_FS_ADMIN . 'images/ceon-tab-background-selected.png',
+
             DIR_FS_ADMIN . 'includes/classes/class.CeonBISNInstallOrUpgrade.php',
             DIR_FS_ADMIN . 'includes/css/back_in_stock_notifications.css',
             DIR_FS_ADMIN . 'includes/extra_datafiles/back_in_stock_notifications_database_tables.php',
             DIR_FS_ADMIN . 'includes/extra_datafiles/back_in_stock_notifications_filenames.php',
 
             DIR_FS_ADMIN . 'includes/functions/plugin_bisn_functions.php',
+            DIR_FS_ADMIN . 'includes/functions/back_in_stock_notifications_functions.php',
             DIR_FS_ADMIN . 'includes/functions/extra_functions/back_in_stock_notifications_admin_page_reg.php',
             DIR_FS_ADMIN . 'includes/languages/english/back_in_stock_notifications.php',
-            DIR_FS_ADMIN . 'includes/languages/english/extra_definitionsback_in_stock_notifications.php',
+            DIR_FS_ADMIN . 'includes/languages/english/lang.back_in_stock_notifications.php',
+            DIR_FS_ADMIN . 'includes/languages/english/extra_definitions/back_in_stock_notifications.php',
+            DIR_FS_ADMIN . 'includes/languages/english/extra_definitions/lang.back_in_stock_notifications.php',
 
             DIR_FS_CATALOG . 'email/email_template_back_in_stock_notification.html',
             DIR_FS_CATALOG . 'email/email_template_back_in_stock_notification.txt',
@@ -194,22 +203,48 @@ class ScriptedInstaller extends ScriptedInstallBase
             DIR_FS_CATALOG . 'email/email_template_back_in_stock_notification_subscribe.txt',
             DIR_FS_CATALOG . 'email/email_template_back_in_stock_notification_subscribe_extra.html',
 
+            DIR_FS_CATALOG . 'includes/auto_loaders/config.bisn_sold_out_link.php',
+
             DIR_FS_CATALOG . 'includes/classes/class.CeonEmailValidation.php',
-            DIR_FS_CATALOG . 'includes/classes/observers/class.auto.back_in_stock_notificationsAccount.php',
-            DIR_FS_CATALOG . 'includes/classes/observers/class.auto.back_in_stock_notificationsProductInfo.php',
+            DIR_FS_CATALOG . 'includes/classes/class.CeonXHTMLHiTemplate.php',
+
+            DIR_FS_CATALOG . 'includes/classes/observers/auto.back_in_stock_notificationsAccount.php',
+            DIR_FS_CATALOG . 'includes/classes/observers/auto.back_in_stock_notificationsProductInfo.php',
+            DIR_FS_CATALOG . 'includes/classes/observers/class.bisn_sold_out_link_observer.php',
 
             DIR_FS_CATALOG . 'includes/extra_datafiles/back_in_stock_notifications_database_tables.php',
-            DIR_FS_CATALOG . 'includes/classes/extra_datafiles/back_in_stock_notifications_filenames.php',
+            DIR_FS_CATALOG . 'includes/extra_datafiles/back_in_stock_notifications_filenames.php',
 
             DIR_FS_CATALOG . 'includes/languages/english/account_back_in_stock_notifications.php',
+            DIR_FS_CATALOG . 'includes/languages/english/lang.account_back_in_stock_notifications.php',
             DIR_FS_CATALOG . 'includes/languages/english/back_in_stock_notification_subscribe.php',
+            DIR_FS_CATALOG . 'includes/languages/english/lang.back_in_stock_notification_subscribe.php',
             DIR_FS_CATALOG . 'includes/languages/english/back_in_stock_notification_unsubscribe.php',
+            DIR_FS_CATALOG . 'includes/languages/english/lang.back_in_stock_notification_unsubscribe.php',
             DIR_FS_CATALOG . 'includes/languages/english/extra_definitions/lang.back_in_stock_notifications.php',
 
             DIR_FS_CATALOG . 'includes/modules/plugin_bisn_product_info_subscribe_form.php',
-            DIR_FS_CATALOG . 'includes/modules/pages/account_back_in_stock_notifications',
-            DIR_FS_CATALOG . 'includes/modules/pages/back_in_stock_notification_subscribe',
-            DIR_FS_CATALOG . 'includes/modules/pages/back_in_stock_notification_unsubscribe',
+            DIR_FS_CATALOG . 'includes/modules/ceon_bis_product_list_link.php',
+            DIR_FS_CATALOG . 'includes/modules/ceon_bis_product_info.php',
+            DIR_FS_CATALOG . 'includes/modules/ceon_bis_form.php',
+
+            DIR_FS_CATALOG . 'includes/modules/pages/account_back_in_stock_notifications/header_php.php',
+            DIR_FS_CATALOG . 'includes/modules/pages/back_in_stock_notification_subscribe/header_php.php',
+            DIR_FS_CATALOG . 'includes/modules/pages/back_in_stock_notification_unsubscribe/header_php.php',
+
+            DIR_FS_CATALOG . 'includes/templates/template_default/buttons/english/notify_me.png',
+            DIR_FS_CATALOG . 'includes/templates/template_default/templates/inc.html.back_in_stock_notifications.html',
+            DIR_FS_CATALOG . 'includes/templates/template_default/templates/tpl_account_back_in_stock_notifications_default.php',
+            DIR_FS_CATALOG . 'includes/templates/template_default/templates/tpl_back_in_stock_notification_subscribe_default.php',
+            DIR_FS_CATALOG . 'includes/templates/template_default/templates/tpl_back_in_stock_notification_unsubscribe_default.php',
+
+            DIR_FS_CATALOG . 'includes/templates/bootstrap BISN TO MERGE/templates/tpl_account_default.php',
+            DIR_FS_CATALOG . 'includes/templates/bootstrap BISN TO MERGE/templates/tpl_product_info_display.php',
+            DIR_FS_CATALOG . 'includes/templates/bootstrap BISN TO MERGE/templates/css/stylesheet_bisn.css',
+
+            DIR_FS_CATALOG . 'includes/templates/responsive_classic BISN TO MERGE/templates/tpl_account_default.php',
+            DIR_FS_CATALOG . 'includes/templates/responsive_classic BISN TO MERGE/templates/tpl_product_info_display.php',
+            DIR_FS_CATALOG . 'includes/templates/responsive_classic BISN TO MERGE/templates/css/account_back_in_stock_notifications.css',
 
         ];
 
@@ -219,19 +254,76 @@ class ScriptedInstaller extends ScriptedInstallBase
                 $result = unlink($nextFile);
                 if (!$result && file_exists($nextFile)) {
                     $errorOccurred = true;
-                    $this->errorContainer->addError(
-                        0,
-                        sprintf(ERROR_UNABLE_TO_DELETE_FILE, $nextFile),
-                        false,
-                        // this str_replace has to do DIR_FS_ADMIN before CATALOG because catalog is contained within admin, so results are wrong.
-                        // also, '[admin_directory]' is used to obfuscate the admin dir name, in case the user copy/pastes output to a public forum for help.
-                        sprintf(ERROR_UNABLE_TO_DELETE_FILE, str_replace([DIR_FS_ADMIN, DIR_FS_CATALOG], ['[admin_directory]/', ''], $nextFile))
-                    );
+                    $this->reportPurgeFailure($nextFile);
                 }
             }
         }
 
+        return !$errorOccurred && $this->purgeOldDirectories();
+    }
+
+    protected function purgeOldDirectories(): bool
+    {
+        $dirsToDelete = [
+            DIR_FS_CATALOG . 'includes/modules/pages/account_back_in_stock_notifications',
+            DIR_FS_CATALOG . 'includes/modules/pages/back_in_stock_notification_subscribe',
+            DIR_FS_CATALOG . 'includes/modules/pages/back_in_stock_notification_unsubscribe',
+            DIR_FS_CATALOG . 'includes/templates/bootstrap BISN TO MERGE',
+            DIR_FS_CATALOG . 'includes/templates/responsive_classic BISN TO MERGE',
+        ];
+
+        $errorOccurred = false;
+        foreach ($dirsToDelete as $nextDir) {
+            if (!is_dir($nextDir)) {
+                continue;
+            }
+            // CHILD_FIRST so contents (leaves) are removed before their parent directory
+            $entries = new RecursiveIteratorIterator(
+                new RecursiveDirectoryIterator($nextDir, FilesystemIterator::SKIP_DOTS),
+                RecursiveIteratorIterator::CHILD_FIRST
+            );
+            foreach ($entries as $entry) {
+                $path = $entry->getPathname();
+                if ($entry->isDir() ? !rmdir($path) : !unlink($path)) {
+                    $errorOccurred = true;
+                    $this->reportPurgeFailure($path);
+                }
+            }
+            if (!rmdir($nextDir)) {
+                $errorOccurred = true;
+                $this->reportPurgeFailure($nextDir);
+            }
+        }
+
         return !$errorOccurred;
+    }
+
+    private function reportPurgeFailure(string $path): void
+    {
+        // this str_replace has to do DIR_FS_ADMIN before CATALOG because catalog is contained within admin, so results are wrong.
+        $displayPath = str_replace([DIR_FS_ADMIN, DIR_FS_CATALOG], ['[admin_directory]/', ''], $path);
+        $this->errorContainer->addError(
+            0,
+            sprintf('Unable to delete: %s', $path),
+            false,
+            sprintf('Unable to delete: %s', $displayPath)
+        );
+        $this->writePurgeLog(sprintf('Unable to delete: %s', $path));
+    }
+
+    private function purgeLogFile(): string
+    {
+        if ($this->purgeLogFile === null) {
+            $name = !empty($this->pluginKey) ? $this->pluginKey : 'BackInStockNotifications';
+            $logDir = defined('DIR_FS_LOGS') ? rtrim(DIR_FS_LOGS, '///') : rtrim(DIR_FS_CATALOG, '///') . '/logs';
+            $this->purgeLogFile = $logDir . '/' . $name . '_install_' . date('Y-m-d_His') . '.log';
+        }
+        return $this->purgeLogFile;
+    }
+
+    private function writePurgeLog(string $message): void
+    {
+        @error_log(sprintf('[%s] %s%s', date('Y-m-d H:i:s'), $message, PHP_EOL), 3, $this->purgeLogFile());
     }
 
 

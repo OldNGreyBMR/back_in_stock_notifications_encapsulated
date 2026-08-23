@@ -12,7 +12,7 @@ declare(strict_types=1);
  * @link        https://www.ceon.net
  * @license     https://www.gnu.org/copyleft/gpl.html   GNU Public License V2.0
  * @version     $Id: back_in_stock_notification_unsubscribe.php 2023-11-11 torvista
- * 2026-08-20 BMH converted to lang file
+ * @version     2026-08-20 BMH converted to lang file v3.5
  */
 
 $define = [

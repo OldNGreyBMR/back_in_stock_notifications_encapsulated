@@ -66,7 +66,7 @@ $option_missing =
 //can use parameter on page url &check-config=1 to force check
 if ($table_exists_result->EOF || $option_missing || isset($_GET['check-config'])) {
     // Instantiate and run the installation/upgrade class
-    require_once(DIR_WS_CLASSES . 'class.CeonBISNInstallOrUpgrade.php');
+    require_once(__DIR__ . '/includes/classes/class.CeonBISNInstallOrUpgrade.php');
     $install_or_upgrade = new CeonBISNInstallOrUpgrade();
 
     if (count($install_or_upgrade->error_messages) > 0) {
@@ -79,7 +79,7 @@ if ($table_exists_result->EOF || $option_missing || isset($_GET['check-config'])
     }
 }
 
-require_once(DIR_WS_FUNCTIONS . 'plugin_bisn_functions.php');
+require_once(__DIR__ . '/includes/functions/plugin_bisn_functions.php');
 
 $bisn_options = [
     0 => [
@@ -756,7 +756,7 @@ require(DIR_WS_INCLUDES . 'header.php'); ?>
         </fieldset>
     </div>
     <div id="ceon-footer">
-        <p><a href="https://www.ceon.net" target="_blank"><img src="<?= DIR_WS_IMAGES; ?>ceon-button-logo.png" alt="Ceon" id="ceon-button-logo"/></a>Module &copy; Copyright 2004-2012</p>
+        <p><a href="https://www.ceon.net" target="_blank"><img src="<?= DIR_WS_CATALOG . str_replace('\\', '/', substr(__DIR__, strlen(DIR_FS_CATALOG))) . '/images/ceon-button-logo.png' ?>" alt="Ceon" id="ceon-button-logo"/></a>Module &copy; Copyright 2004-2012</p>
         <p id="version-info">Module Version: <?= CEON_BACK_IN_STOCK_NOTIFICATIONS_VERSION; ?></p>
     </div>
 </div>

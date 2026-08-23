@@ -9,14 +9,14 @@ declare(strict_types=1);
  * @package     ceon_back_in_stock_notifications
  * @author      Conor Kerr <zen-cart.back-in-stock-notifications@dev.ceon.net>
  * @copyright   Copyright 2004-2012 Ceon
- * @copyright   Portions Copyright 2003-2006 Zen Cart Development Team
+ * @copyright   Portions Copyright 2003-2026 Zen Cart Development Team
  * @copyright   Portions Copyright 2003 osCommerce
  * @link        https://www.ceon.net
  * @license     https://www.gnu.org/copyleft/gpl.html   GNU Public License V2.0
  * @version     $Id: header_php.php 12 Nov 2025 torvista
  * @version     $Id: header_php.php 2026-08-20 OldNGrey BMH  Ver 3.5
  */
-// BMH 2026-08-20 ln24 nulll coalescing customer_id; globals
+// BMH 2026-08-20 ln24 null coalescing customer_id; globals
 
 /**phpStorm inspections
  * @var queryFactory $db
@@ -46,7 +46,7 @@ if (empty($_GET['products_id'])) {//should never happen (maybe incorrect urls fr
 /**
  * Load in the e-mail validation class
  */
-require_once(DIR_FS_CATALOG . DIR_WS_CLASSES . 'class.CeonEmailValidation.php');
+require_once(__DIR__ . '/../../../classes/class.CeonEmailValidation.php');
 
 $build_form = true;
 $already_subscribed = false;

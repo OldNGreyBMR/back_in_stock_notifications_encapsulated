@@ -9,7 +9,7 @@ if (BACK_IN_STOCK_REQUIRES_LOGIN !== '1' && isset($back_in_stock_notification_bu
     /**
      * Load the template class
      */
-    require_once(DIR_FS_CATALOG . DIR_WS_CLASSES . 'class.CeonXHTMLHiTemplate.php');
+    require_once(__DIR__ . '/../classes/class.CeonXHTMLHiTemplate.php');
 
     // Load in and extract the template parts for Back In Stock Notification functionality
     $bisn_template_filename = $template->get_template_dir(

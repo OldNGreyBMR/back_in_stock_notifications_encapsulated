@@ -1,29 +1,51 @@
 # Zen Cart - back in stock notifications - encapsulated plugin version
-back in stock notifications zc2.2.2 PHP 8.2 to 8.5 Version: 4.0
+back in stock notifications for zc2.1 to zc2.2.2 PHP 8.2 to 8.5 Version: 4.0
 
-Enhancements
-A link is displayed after the "sold out" or "out of stock" banner in the main product listing.
+## Functionality
+If a product is out of stock, customers can subscribe/request to receive a notification when that product becomes available again.  
+A link is displayed after the "sold out" or "out of stock" banner in the main product listingas well as in the product details page. This follows the same process as the earlier versions.  
 
+For the customers account to display unsubscribe options the admin setting Configuration | Customer Details |Customer Product Notifications Status MUST be set to 1  
 
-For the customers account to display unsubscribe options the admin setting Configuration | Customer Details |Customer Product Notifications Status MUST be set to 1
+# Enhancements
+A link is displayed after the "sold out" or "out of stock" banner in the main product listing as well as in the product detils page.
+No core file or template file changes are required.  
+The unique (to CEON/Conor) method of building the forms and emails using templates and variable substitutions has been fully retired. It has been rewritten as standard Zen Cart PHP templates (plain markup + zen_draw_form() / zen_image_submit(), no placeholder engine).  See Changelog below.  
+Works with Bootstrap template 3.8.0 and Zencart Responsive Classic Redesign 7.1 although the product details page in Classic Redesign is a bit clunky.  
 
-Based on version 3.5 spawned from Torvista's work on v3.2.2
-# Zen Cart - Back in Stock Notifications
-Torvista's notes"
-If a product is out of stock, customers can subscribe/request to receive a notification when that product becomes available again.
+Based on BISN version 3.5 which was spawned from Torvista's work on v3.2.2  
 
-## Differences to date from the version 12 in Zen Cart Plugins
+## Installation/Upgrade
+This is a plugin version with all files under zc_plugins folder.  
+On installation it removes all legacy files as listed in version 3.2.2 and my 3.5 version.  
+It cannot detect changes made to zen cart core files such as functions_general.php or template files. These you will have to revert yourself.  
+Email templates are copied to the main email folder in the root of the site. They are required to be located there to work. If the email templates have been modified, they will not be overwritten.  
+Uninstalling the plugin will not remove any BISN database tables.
 
-Bugfix: duplicate subscription links displayed.
-Fixes for warnings in strict mode/php8 compatibility.
-Removal of some unnecessary files.
-Multiple minor code-tightening not affecting functionality.
+## Background  
+### Torvista's notes from v3.2.2
+This fileset is based on the original CEON version, not the forked ajax version. Neither are supported by the original developers.  
+
+I've been modifying it for years, multi-language (now included) and attributes handling being the most significant omissions from the original code.  
+
+As a result, this code is hugely different from the plugin version, so always test on a development server: DO NOT drop it into your production server without testing first.  
+
+Note that the original documentation in the docs folder has NOT been updated, so the file list is out of date.
+### Ceon XHTML template (Torvista notes)
+This plugin uses a unique (to CEON/Conor) method of building the forms and emails using templates and variable substitutions.  
+It's complicated to understand/modify, and something that at some point needs replacing by ZC core methods... feel free to have a go and contribute that.
+
+## Problems/Ideas
+Any problems or suggestions: open an issue in GitHub, not in the forum.
+
 
 ## Changelog
-2026-08-22: BMH
-Version 4.0
-encapsulated plugin
-only tested on zc2.2.2 with Bootstrap 3.8.0
+2026-08-22: BMH  
+Version 4.0  
+encapsulated plugin  
+only tested on zc2.2.2 with templates Bootstrap 3.8.0  and Zencart Responsive Classic Redesign 7.1  and PHP 8.2 to 8.5  
+The unique (to CEON/Conor) method of building the forms and emails using templates and variable substitutions has been fully retired. It has been rewritten as standard Zen Cart PHP templates (plain markup + zen_draw_form() / zen_image_submit(), no placeholder engine).  
+Preserved 1:1: every id/class/anchor (#back_in_stock_notification_form, inputLabel, buttonRow, the Account table classes), all field names (cofnospam, notify_me, stay_subscribed_to[]), the reCAPTCHA hook, language constants, and pre-escaped value handling — so your CSS, anchors, POST handlers, and Torvista's reCaptcha plugin work unchanged.  
 
 
 2026-08-20: BMH

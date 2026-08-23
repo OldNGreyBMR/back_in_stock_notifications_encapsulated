@@ -8,7 +8,7 @@ declare(strict_types=1);
  * @package     ceon_back_in_stock_notifications
  * @author      Conor Kerr <zen-cart.back-in-stock-notifications@dev.ceon.net>
  * @copyright   Copyright 2004-2012 Ceon
- * @copyright   Portions Copyright 2003-2006 Zen Cart Development Team
+ * @copyright   Portions Copyright 2003-2026 Zen Cart Development Team
  * @copyright   Portions Copyright 2003 osCommerce
  * @link        https://dev.ceon.net/web/zen-cart/back-in-stock-notifications
  * @license     http://www.gnu.org/copyleft/gpl.html   GNU Public License V2.0
@@ -17,7 +17,7 @@ declare(strict_types=1);
  */
 
 // BEGIN CEON BACK IN STOCK NOTIFICATIONS 1 of 1
-//echo '<!-- ceon_bis_product_list_link --> ';  //  BMH DEBUG to remove
+
 global $db, $current_page;
 //global $p1, $p2; Do not declare as this is an include file
 
@@ -113,4 +113,3 @@ if ((BACK_IN_STOCK_NOTIFICATIONS_ENABLED == 1) && ($current_page != 'product_inf
     }
 }
 // END CEON BACK IN STOCK NOTIFICATIONS 1 of 1
-
