@@ -65,26 +65,20 @@ if ((BACK_IN_STOCK_NOTIFICATIONS_ENABLED == 1) && ($current_page != 'product_inf
     if ($product_listing_bisn_link == '') {                             // Build link to BISN form in product details page
 
         if (BACK_IN_STOCK_REQUIRES_LOGIN != '1') {                      // no login required
-            $params = zen_get_all_get_params(array('sort', 'filter_id', 'alpha_filter'));
 
+            // Only include cPath when the listing itself was reached through a
+            // category: prevents "Undefined variable" on search-results /
+            // new-products / all-products listings where no cPath exists.
+            $cpath_param = '';
             if (!empty($_GET['cPath'])) {
-                $linkCpath = $_GET['cPath'];
+                $cpath_param = 'cPath=' . zen_get_generated_category_path_rev($_GET['cPath']) . '&';
             }
-
-            if (strlen($params) > 0) {
-                if (substr($params, -1) == '&') {
-                    $params = substr($params, 0, strlen($params) - 1);
-                }
-            }
-
-            $params .= '&products_id=' . $productid;
 
             $product_listing_bisn_link = sprintf(
                 BACK_IN_STOCK_NOTIFICATION_TEXT_PRODUCT_LISTING_FORM_LINK,
                 zen_href_link(
-                    zen_get_info_page($p1['products_id']),
-                    'cPath=' . zen_get_generated_category_path_rev($linkCpath) .
-                    '&products_id=' . $p1['products_id'] .
+                    zen_get_info_page((int) $p1['products_id']),
+                    $cpath_param . 'products_id=' . (int) $p1['products_id'] .
                     '#back_in_stock_notification'
                 )
             );
@@ -94,16 +88,16 @@ if ((BACK_IN_STOCK_NOTIFICATIONS_ENABLED == 1) && ($current_page != 'product_inf
                 $product_listing_bisn_link = sprintf(
                     BACK_IN_STOCK_NOTIFICATION_TEXT_PRODUCT_LISTING_FORM_LINK,
                     zen_href_link(
-                        'back_in_stock_notification_subscribe' .
-                        '&products_id=' . $p1['products_id']
+                        'back_in_stock_notification_subscribe',
+                        'products_id=' . (int) $p1['products_id']
                     )
                 );
             } else {
                 $product_listing_bisn_link = sprintf(
                     BACK_IN_STOCK_NOTIFICATION_TEXT_PRODUCT_LISTING_FORM_LINK_LOGIN,
                     zen_href_link(
-                        'back_in_stock_notification_subscribe' .
-                        '&products_id=' . $p1['products_id']
+                        'back_in_stock_notification_subscribe',
+                        'products_id=' . (int) $p1['products_id']
                     )
                 );
             }
