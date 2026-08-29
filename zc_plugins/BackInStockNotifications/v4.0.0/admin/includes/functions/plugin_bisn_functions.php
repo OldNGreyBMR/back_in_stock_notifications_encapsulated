@@ -33,7 +33,9 @@ declare(strict_types=1);
  * @return  string    Information about the customers e-mailed (if any).
  * @author  Conor Kerr <zen-cart.back-in-stock-notifications@dev.ceon.net>
  */
-
+if (!defined('IS_ADMIN_FLAG')) {
+    die('Illegal Access');
+}
 function sendBackInStockNotifications(int $languages_id, bool $test_mode = false, $delete_subscriptions = true): string
 {
     global $db;
@@ -259,7 +261,7 @@ function expungeOutdatedSubscriptionsFromBackInStockNotificationsDB(): void
 {
     global $db, $messageStack;
 
-    $delete_subscriptions_query = 'DELETE FROM ' . TABLE_BACK_IN_STOCK_NOTIFICATION_SUBSCRIPTIONS . ' WHERE product_id NOT IN 
+    $delete_subscriptions_query = 'DELETE FROM ' . TABLE_BACK_IN_STOCK_NOTIFICATION_SUBSCRIPTIONS . ' WHERE product_id NOT IN
                                    (SELECT products_id FROM ' . TABLE_PRODUCTS . ' WHERE 1 = 1 )';
     $db->Execute($delete_subscriptions_query);
     $messageStack->add(sprintf(TEXT_DELETED_PRODUCTS_SUBSCRIPTIONS_REMOVED, $db->affectedRows()), 'info');
@@ -405,7 +407,7 @@ function buildLinkToProductAdminPage(int $id, string $name, int $products_type, 
             true,
             false,
             false
-        ) . '" 
+        ) . '"
         title="' . TEXT_TITLE_EDIT_PRODUCT . '" target="_blank">' .
         htmlentities(substr($name, 0, (int)$name_length), ENT_COMPAT, CHARSET) .
         (strlen($name) > $name_length ? '...' : '') .

@@ -29,6 +29,9 @@ declare(strict_types=1);
  * @link        https://www.ceon.net
  * @license     https://www.zen-cart.com/license/2_0.txt GNU Public License V2.0
  */
+if (!defined('IS_ADMIN_FLAG')) {
+    die('Illegal Access');
+}
 class CeonBISNInstallOrUpgrade
 {
     /**

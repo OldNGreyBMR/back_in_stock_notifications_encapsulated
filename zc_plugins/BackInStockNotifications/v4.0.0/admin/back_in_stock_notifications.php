@@ -30,6 +30,9 @@ declare(strict_types=1);
  * @var $current_page_base
  */
 
+if (!defined('IS_ADMIN_FLAG')) {
+    die('Illegal Access');
+}
 // FOR REPEAT TESTING ONLY
 // normally true: only set to false to NOT delete the subscriptions after sending the (real) emails in Option 4, to allow repeat testing but not have to keep adding the subscriptions again.
 //todo make an admin option
