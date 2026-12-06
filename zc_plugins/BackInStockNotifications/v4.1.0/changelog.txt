@@ -1,0 +1,36 @@
+Back In Stock Notifications - Changelog
+
+v4.1.0
+- Version bump to 4.1.0
+- Remove runtime / in-page installer (class.CeonBISNInstallOrUpgrade.php) and admin auto-schema/config upgrades
+- Remove admin_page_reg auto-registration on every admin load; Catalog/Configuration menu pages are registered only by ScriptedInstaller
+- All install and upgrade paths are exclusively via Plugin Manager -> ScriptedInstaller (schema, configuration incl. cron keys, admin pages, catalog entrypoints, e-mail templates, purge of unencapsulated drop-ins)
+- Admin tool shows a clear error and redirects if the plugin has not been installed/upgraded through Plugin Manager
+- Cron automation (bisn_cron.php) with shared-host throttling: max per run, rolling hourly cap, minimum interval, optional delay between messages
+- Live confirm-e-mail check; Alpine-safe form injection; sold-out link append after ZCA Bootstrap
+
+v4.0.1
+- Cron automation: optional bisn_cron.php endpoint (HTTP or CLI) sends restock notifications automatically
+- Throttling for shared hosts: max e-mails per run, rolling hourly cap, minimum seconds between runs, optional delay between messages
+- Successful cron sends delete subscription rows immediately so the next hit resumes the queue without duplicates
+- Admin Catalog tool shows the cron URL / wget / CLI examples when cron is enabled
+- Configuration keys: BISN_CRON_ENABLED, BISN_CRON_KEY, BISN_CRON_MAX_PER_RUN, BISN_CRON_MAX_PER_HOUR, BISN_CRON_MIN_INTERVAL, BISN_CRON_DELAY_MS
+- Documentation: add readme.html (readme_template style) and changelog.txt; expose Readme link from Plugin Manager description
+- Live confirm-e-mail check on product-info and subscribe forms
+- Inject subscribe form after the active product template via NOTIFY_MAIN_TEMPLATE_VARS_END_*
+- Sold-out notify link via late-loaded observer on NOTIFY_ZEN_SOLD_OUT_IMAGE
+- Plain PHP product-info subscribe form module
+- ScriptedInstaller ensures configuration keys, admin pages, subscriptions table (incl. languages_id), and e-mail template copy; purges unencapsulated drop-ins on install
+- Google reCAPTCHA hooks retained
+- Respect core stock UI via zen_get_buy_now_button / SHOW_PRODUCTS_SOLD_OUT_IMAGE
+
+v4.0.0
+- Initial encapsulated Zen Cart 2.x plugin packaging (zc_plugins) based on Ceon / Torvista lineage
+- ScriptedInstaller with schema, configuration group, admin page registration, e-mail template install, and removesUnencapsulatedVersion purge list
+- Catalog observers for product-info subscribe data and account integration
+- Admin Catalog tool for listing subscriptions, previewing and sending restock notification e-mails, and cleaning deleted-product rows
+
+Earlier (pre-encapsulation)
+- Ceon Back In Stock Notifications origin (Conor Kerr)
+- Major Zen Cart updates and maintenance by Torvista
+- Encapsulated packaging and Zen Cart 2.x work by OldNGrey (BMH)

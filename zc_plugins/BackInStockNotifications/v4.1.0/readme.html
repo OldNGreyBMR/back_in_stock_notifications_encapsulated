@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Back In Stock Notifications - Documentation</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem;
+            background-color: #f9f9f9;
+        }
+
+        main {
+            background-color: #fff;
+            padding: 2rem 3rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        h1, h2, h3, h4 {
+            color: #2c3e50;
+            margin-top: 1.5em;
+            margin-bottom: 0.5em;
+        }
+
+        h1 {
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+
+        h2 {
+            border-bottom: 1px solid #eee;
+            padding-bottom: 8px;
+            position: relative;
+        }
+
+        p {
+            margin-bottom: 1em;
+        }
+
+        ul, ol {
+            margin-bottom: 1.5em;
+            padding-left: 2rem;
+        }
+
+        li {
+            margin-bottom: 0.5em;
+        }
+
+        code {
+            background-color: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: Consolas, Monaco, 'Andale Mono', 'Ubuntu Mono', monospace;
+            font-size: 0.9em;
+            color: #c7254e;
+        }
+
+        pre {
+            background-color: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 1rem;
+            overflow-x: auto;
+        }
+
+        pre code {
+            background-color: transparent;
+            padding: 0;
+            color: #333;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 1.5em;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #f5f7fa;
+            font-weight: 600;
+        }
+
+        blockquote {
+            border-left: 4px solid #3498db;
+            margin: 1.5em 0;
+            padding: 0.5em 1em;
+            background-color: #f4f8fa;
+            color: #555;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            font-size: 0.8em;
+            font-weight: bold;
+            color: #fff;
+            background-color: #27ae60;
+            border-radius: 12px;
+        }
+
+        .back-to-top {
+            font-size: 14px;
+            font-weight: normal;
+            float: right;
+            text-decoration: none;
+            color: #3498db;
+            margin-top: 6px;
+        }
+
+        .back-to-top:hover {
+            text-decoration: underline;
+        }
+        .meta-header {
+            display: flex;
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin: 1.5em 0;
+        }
+        .meta-left {
+            flex: 0 0 35%;
+            padding: 15px;
+            border-right: 1px solid #ddd;
+        }
+        .meta-right {
+            flex: 1;
+            padding: 15px;
+            font-size: 0.9em;
+            color: #555;
+        }
+        @media (max-width: 768px) {
+            .meta-header {
+                flex-direction: column;
+            }
+            .meta-left {
+                border-right: none;
+                border-bottom: 1px solid #ddd;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<main id="top">
+    <h1>Back In Stock Notifications</h1>
+
+    <div class="meta-header">
+        <div class="meta-left">
+            <strong>Version:</strong> 4.1.0<br>
+            <strong>Release Date:</strong> December 2026<br>
+            <strong>Platform:</strong> Zen Cart 2.1.0 through 3.0.0<br>
+            <strong>Architecture:</strong> Encapsulated Plugin, Observer-Based<br>
+            <strong>Author:</strong> OldNGrey (BMH) from CEON origin + major enhancements by Torvista; ZenExpert encapsulation / storefront updates<br>
+            <strong>Contact:</strong> <a href="mailto:info@zenexpert.com">e-mail me</a> (considered as quote requests)
+        </div>
+        <div class="meta-right">
+            Thank you for downloading this plugin. Please note that this plugin is installed and used at your own risk. If you are unsure of how to complete the installation procedure documented below, please seek support in the official Forum section (keep in mind Forums are public and work on voluntary basis) or contact me for paid assistance. ZenExpert takes no responsibility for problems related to the installation or use of this plugin.
+        </div>
+    </div>
+
+    <p><strong>Back In Stock Notifications</strong> lets shoppers request an e-mail when an out-of-stock product is available again. Guests (or logged-in customers only, if configured) subscribe from the product page; store staff review subscriptions and send restock notifications from admin. Customers can manage or cancel subscriptions from My Account or via one-click unsubscribe links in e-mail.</p>
+
+    <blockquote>
+        This build is a fully <strong>encapsulated</strong> Zen Cart 2.x plugin. Installing or upgrading it purges leftover unencapsulated drop-in files from earlier Ceon / Torvista installs when present (<code>removesUnencapsulatedVersion</code>). Schema, configuration, admin pages, cron entrypoint, and e-mail templates are managed <strong>only</strong> through Plugin Manager → <code>ScriptedInstaller</code> — there is no in-page / runtime installer.
+    </blockquote>
+
+    <h2>Table of Contents</h2>
+    <ul>
+        <li><a href="#installation">Installation</a></li>
+        <li><a href="#admin-options">Admin-Configured Options</a></li>
+        <li><a href="#features-usage">Features &amp; Usage</a>
+            <ul>
+                <li><a href="#storefront">Storefront Subscribe Flow</a></li>
+                <li><a href="#account">Customer Account Page</a></li>
+        <li><a href="#admin-tool">Admin Management Tool</a></li>
+        <li><a href="#cron">Automatic Cron Sending</a></li>
+        <li><a href="#spam-prevention">Spam Prevention &amp; reCAPTCHA</a></li>
+            </ul>
+        </li>
+        <li><a href="#template-compatibility">Template Compatibility</a></li>
+        <li><a href="#stock-settings">Interaction with Stock Settings</a></li>
+        <li><a href="#how-it-works">How It Works</a></li>
+        <li><a href="#common-issues">Common Issues</a></li>
+        <li><a href="#uninstallation">Uninstallation</a></li>
+        <li><a href="#changelog">Changelog</a></li>
+        <li><a href="#sources-credits">Sources and Credits</a></li>
+        <li><a href="#support">Support</a></li>
+        <li><a href="#license">License</a></li>
+    </ul>
+
+    <h2 id="installation">Installation <a href="#top" class="back-to-top">&uarr; top</a></h2>
+    <p>Back In Stock Notifications is a strict <strong>Encapsulated Plugin</strong> for Zen Cart 2.x / 3.x. It uses observers and a self-contained directory structure.</p>
+    <ol>
+        <li>Backup your database and catalog files (especially any customized BISN e-mail templates under <code>email/</code>).</li>
+        <li>Upload the <code>BackInStockNotifications</code> folder to your store's <code>zc_plugins</code> directory so the structure matches:<br>
+            <code>zc_plugins/BackInStockNotifications/v4.1.0/manifest.php</code>
+        </li>
+        <li>Navigate to Zen Cart Admin &rarr; <strong>Modules &gt; Plugin Manager</strong> (or <strong>Plugins &gt; Plugin Manager</strong>).</li>
+        <li>Locate <strong>Back In Stock Notification</strong> and click <strong>Install</strong> (or <strong>Upgrade</strong> when moving from an earlier version). The <code>ScriptedInstaller</code> will:
+            <ul>
+                <li>Create/upgrade the subscriptions table (including <code>languages_id</code>)</li>
+                <li>Install or refresh configuration keys (including cron throttling) and admin menu entries</li>
+                <li>Copy <code>bisn_cron.php</code> to the catalog root</li>
+                <li>Copy e-mail templates into the catalog <code>email/</code> folder (skipping customized copies)</li>
+                <li>Remove old unencapsulated drop-in files when found</li>
+            </ul>
+        </li>
+        <li>Enable the plugin if the Plugin Manager does not enable it automatically.</li>
+        <li>Configure options under <strong>Configuration &gt; Back In Stock Notifications</strong>.</li>
+        <li>Manage subscriptions and send restock e-mails from <strong>Catalog &gt; Ceon Back In Stock Notifications</strong>.</li>
+    </ol>
+    <blockquote>
+        Do not rely on visiting the admin BISN page (or <code>&amp;check-config=1</code>) to install or upgrade. Those runtime installers were removed in 4.1.0. Always use Plugin Manager.
+    </blockquote>
+
+    <h2 id="admin-options">Admin-Configured Options <a href="#top" class="back-to-top">&uarr; top</a></h2>
+    <p>Settings live under <strong>Configuration &gt; Back In Stock Notifications</strong>:</p>
+    <table>
+        <thead>
+            <tr>
+                <th>Setting</th>
+                <th>Default</th>
+                <th>Purpose</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Enable/Disable Back In Stock Notifications</strong></td>
+                <td><code>1</code> (on)</td>
+                <td>Master switch. When off, subscribe links/forms are not offered.</td>
+            </tr>
+            <tr>
+                <td><strong>Back in Stock requires login</strong></td>
+                <td><code>0</code> (off)</td>
+                <td>When on, only logged-in customers can subscribe (guests are sent to login first).</td>
+            </tr>
+            <tr>
+                <td><strong>Send Copy of &hellip; Subscription E-mails To</strong></td>
+                <td>Admin / store e-mail</td>
+                <td>Optional BCC-style copies of subscription acknowledgement e-mails.</td>
+            </tr>
+            <tr>
+                <td><strong>Send test Back In Stock Notification E-mails To</strong></td>
+                <td>Store e-mail</td>
+                <td>Destination for preview / test notification runs from the admin tool.</td>
+            </tr>
+            <tr>
+                <td><strong>Enable Automatic Cron Sending</strong></td>
+                <td><code>0</code> (off)</td>
+                <td>Master switch for <code>bisn_cron.php</code> automated sending.</td>
+            </tr>
+            <tr>
+                <td><strong>Cron Security Key</strong></td>
+                <td>auto-generated</td>
+                <td>Required as <code>?key=</code> on the cron URL / CLI invocation.</td>
+            </tr>
+            <tr>
+                <td><strong>Cron: Max E-mails Per Run</strong></td>
+                <td><code>25</code></td>
+                <td>Hard cap for a single cron hit.</td>
+            </tr>
+            <tr>
+                <td><strong>Cron: Max E-mails Per Hour</strong></td>
+                <td><code>100</code></td>
+                <td>Rolling 60-minute cap across all hits (match your host's SMTP quota).</td>
+            </tr>
+            <tr>
+                <td><strong>Cron: Minimum Seconds Between Runs</strong></td>
+                <td><code>300</code></td>
+                <td>Skip sending if the last run was too recent.</td>
+            </tr>
+            <tr>
+                <td><strong>Cron: Delay Between E-mails (ms)</strong></td>
+                <td><code>100</code></td>
+                <td>Optional pause between messages to reduce SMTP bursts.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2 id="features-usage">Features &amp; Usage <a href="#top" class="back-to-top">&uarr; top</a></h2>
+
+    <h3 id="storefront">Storefront Subscribe Flow</h3>
+    <ul>
+        <li>On product info pages, when stock is zero (and the plugin is enabled), shoppers see a notify link and/or a subscribe form.</li>
+        <li>The sold-out button path uses Zen Cart's <code>NOTIFY_ZEN_SOLD_OUT_IMAGE</code> hook so the BISN link is appended beside the core sold-out control (including ZCA Bootstrap).</li>
+        <li>The subscribe form is injected <em>after</em> the active product template (Alpine, Bootstrap, Responsive Classic, etc.) — the plugin does <strong>not</strong> replace your product-info template.</li>
+        <li>Guests enter name, e-mail, and confirm e-mail. Logged-in customers may have fields pre-filled.</li>
+        <li>A live confirm-e-mail check disables the Notify Me button until the two e-mail fields match.</li>
+        <li>Successful subscribe sends an acknowledgement e-mail with unsubscribe instructions.</li>
+    </ul>
+
+    <h3 id="account">Customer Account Page</h3>
+    <ul>
+        <li>Logged-in customers can review and remove subscriptions under their account (<code>account_back_in_stock_notifications</code>).</li>
+        <li>Guest subscriptions use a coded unsubscribe URL from the acknowledgement / notification e-mails.</li>
+    </ul>
+
+    <h3 id="admin-tool">Admin Management Tool</h3>
+    <p>Open <strong>Catalog &gt; Ceon Back In Stock Notifications</strong> to:</p>
+    <ul>
+        <li>List products that have subscribers, or list every subscription</li>
+        <li>Sort by product, category, subscriber count, stock, date, customer, language, model</li>
+        <li>Preview (test-run) notification e-mails without removing subscribers</li>
+        <li>Send restock notification e-mails for products that are back in stock (subscribers for those products are then cleared)</li>
+        <li>Remove orphaned subscriptions for deleted products</li>
+    </ul>
+
+    <h3 id="cron">Automatic Cron Sending</h3>
+    <p>Instead of (or in addition to) manually choosing Option 4 in admin, you can schedule <code>bisn_cron.php</code> to drain the restock queue automatically.</p>
+    <ol>
+        <li>Enable <strong>Automatic Cron Sending</strong> and note the generated <strong>Cron Security Key</strong>.</li>
+        <li>Set per-run / per-hour limits to stay under your host's outbound mail quota (shared hosts often allow roughly 100–200 messages/hour).</li>
+        <li>Add a server cron entry every 5–15 minutes. The Catalog BISN admin page shows ready-to-copy <code>wget</code> and CLI examples when cron is enabled.</li>
+    </ol>
+    <ul>
+        <li>HTTP: <code>/bisn_cron.php?key=YOUR_KEY</code></li>
+        <li>CLI: <code>php /path/to/store/bisn_cron.php key=YOUR_KEY</code></li>
+        <li>State for the hourly window is stored in <code>logs/bisn_cron_state.json</code>.</li>
+        <li>Each successful send deletes those subscription rows immediately, so a later cron hit continues with whatever remains — no duplicate mailings.</li>
+        <li>Manual Option 4 sending in admin still works independently.</li>
+    </ul>
+    <blockquote>
+        Tip: if your host allows 100 e-mails/hour, try <strong>Max Per Hour = 80</strong>, <strong>Max Per Run = 20</strong>, and a cron every <strong>15 minutes</strong> with a <strong>300s</strong> minimum interval. That spreads load without fighting the quota.
+    </blockquote>
+
+    <h3 id="spam-prevention">Spam Prevention &amp; reCAPTCHA</h3>
+    <ul>
+        <li>Built-in checks: e-mail format validation, confirm-e-mail match (<code>cofnospam</code> field), and header-injection rejection on name/e-mail fields.</li>
+        <li>Optional Google reCAPTCHA via <a href="https://github.com/torvista/Zen_Cart-Google_reCAPTCHA" target="_blank">torvista's Google reCAPTCHA plugin</a>:
+            <ul>
+                <li>Widget renders when <code>GOOGLE_RECAPTCHA_BISN_SUBSCRIBE === 'true'</code></li>
+                <li>Server check listens on <code>NOTIFY_BISN_SUBSCRIBE_CAPTCHA_CHECK</code></li>
+            </ul>
+        </li>
+    </ul>
+
+    <h2 id="template-compatibility">Template Compatibility <a href="#top" class="back-to-top">&uarr; top</a></h2>
+    <ul>
+        <li><strong>Responsive Classic / template_default:</strong> works via sold-out notifier + form injection.</li>
+        <li><strong>ZCA Bootstrap:</strong> sold-out link is appended <em>after</em> Bootstrap's own sold-out observer so both buttons coexist.</li>
+        <li><strong>Alpine (and other custom templates):</strong> form is rendered on <code>NOTIFY_MAIN_TEMPLATE_VARS_END_*</code> after the template's own product markup. Product ATC should still go through <code>zen_get_buy_now_button()</code> so stock / sold-out / BISN behaviour stays consistent with core.</li>
+    </ul>
+    <p>Optional template overrides: copy any of the plugin's <code>tpl_*.php</code> files from <code>catalog/includes/templates/default/templates/</code> into your active template's <code>templates</code> folder.</p>
+
+    <h2 id="stock-settings">Interaction with Stock Settings <a href="#top" class="back-to-top">&uarr; top</a></h2>
+    <ul>
+        <li><strong>Show Sold Out Image</strong> (<code>SHOW_PRODUCTS_SOLD_OUT_IMAGE</code>): when <code>1</code>, out-of-stock products show the sold-out control (and BISN can attach). When <code>0</code>, Add to Cart remains available even if quantity is zero — same as core / Responsive Classic.</li>
+        <li><strong>Allow Checkout</strong> (<code>STOCK_ALLOW_CHECKOUT</code>): affects cart/checkout only; it does not control the product-info button UI.</li>
+    </ul>
+
+    <h2 id="how-it-works">How It Works <a href="#top" class="back-to-top">&uarr; top</a></h2>
+    <ul>
+        <li><code>zcObserverBackInStockNotificationsProductInfo</code> prepares subscribe link/form data on product-info pages when quantity &le; 0.</li>
+        <li><code>zcObserverBisnSoldOutLink</code> (loaded late via plugin auto-loader, after Bootstrap) appends the notify link on <code>NOTIFY_ZEN_SOLD_OUT_IMAGE</code> and outputs the form after the product template.</li>
+        <li>Subscribe / unsubscribe / account pages live under the plugin's <code>modules/pages/</code> tree.</li>
+        <li>Subscriptions are stored in <code>back_in_stock_notification_subscriptions</code> (with optional DB prefix).</li>
+        <li>Admin send/preview uses the catalog e-mail templates copied at install time.</li>
+    </ul>
+
+    <h2 id="common-issues">Common Issues <a href="#top" class="back-to-top">&uarr; top</a></h2>
+    <ul>
+        <li><strong>No notify link / form:</strong> Confirm the plugin is enabled, the product quantity is 0 or less, and (if using login-required mode) the customer is logged in or has a login link.</li>
+        <li><strong>Form missing on Alpine / custom template:</strong> Ensure you are on a product-info style page so <code>NOTIFY_MAIN_TEMPLATE_VARS_END_*</code> fires. Do not rely on the old forked <code>tpl_product_info_display_BISN.php</code> swap.</li>
+        <li><strong>Notify Me button stays disabled:</strong> E-mail and confirm e-mail must both be filled and match (case-insensitive). That is intentional client-side validation.</li>
+        <li><strong>reCAPTCHA not showing:</strong> Install/configure torvista's Google reCAPTCHA plugin and enable the BISN subscribe option so <code>GOOGLE_RECAPTCHA_BISN_SUBSCRIBE</code> is <code>true</code>.</li>
+        <li><strong>Duplicate old files after upgrade:</strong> Run <strong>Upgrade</strong> from Plugin Manager so <code>ScriptedInstaller::purgeOldFiles()</code> can remove leftover unencapsulated copies.</li>
+        <li><strong>Admin says not fully installed:</strong> Configuration constants or the subscriptions table are missing. Install or Upgrade via Plugin Manager — the admin page no longer self-heals the schema.</li>
+    </ul>
+
+    <h2 id="uninstallation">Uninstallation <a href="#top" class="back-to-top">&uarr; top</a></h2>
+    <ol>
+        <li>Navigate to <strong>Modules &gt; Plugin Manager</strong>.</li>
+        <li>Select <strong>Back In Stock Notification</strong> and click <strong>Uninstall</strong>.</li>
+        <li>The installer removes configuration keys/group, admin pages, matching e-mail templates (customized templates are kept), and drops the subscriptions table.</li>
+    </ol>
+    <blockquote>
+        Uninstall permanently deletes subscription data. Export or note any lists you need before uninstalling.
+    </blockquote>
+
+    <h2 id="changelog">Changelog <a href="#top" class="back-to-top">&uarr; top</a></h2>
+    <p>See <a href="changelog.txt"><code>changelog.txt</code></a> in this plugin folder for the full version history.</p>
+
+    <h2 id="sources-credits">Sources and Credits <a href="#top" class="back-to-top">&uarr; top</a></h2>
+    <p>Original Ceon Back In Stock Notifications by Conor Kerr / Ceon. Extensive Zen Cart updates by Torvista. Encapsulated Zen Cart 2.x packaging and ongoing maintenance by OldNGrey (BMH). Additional storefront / Alpine-safe observer and form work by ZenExpert.</p>
+    <p>Upstream repository: <a href="https://github.com/OldNGreyBMR/back_in_stock_notifications" target="_blank">github.com/OldNGreyBMR/back_in_stock_notifications</a></p>
+    <p>External libraries used in this plugin: none (optional integration with torvista Google reCAPTCHA when that plugin is installed).</p>
+    <p>If you find this module useful, <a href="https://zenexpert.com/shop/donations/donation" target="_blank"><strong>please consider donating via PayPal</strong></a> to ensure this module is supported and
+        improved ($10 - $30 recommended).</p>
+
+    <h2 id="support">Support <a href="#top" class="back-to-top">&uarr; top</a></h2>
+    <p>This plugin comes with limited support. There is an official support thread on the public Forum, but keep in mind
+        that support is on voluntary basis so you might have to wait a while before your question gets answered.</p>
+    <p>Please note that I don't provide support for this module via email for free. Any private support is considered
+        commercial work and will be billed at my standard hourly rate.</p>
+    <p>One question that is often asked - "will the plugin work with a new (future) version of Zen Cart?". Well, give me
+        a minute to pull out my magic crystal ball and see what the future brings... There is no way to guarantee future
+        compatibility, but I'll do my best to keep it compatible with future versions of Zen Cart.</p>
+
+    <h2 id="license">License <a href="#top" class="back-to-top">&uarr; top</a></h2>
+    <p>The plugin is licensed under <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank">GNU General Public License (GPL)</a> as stated in the installer / upstream package.</p>
+
+    <hr style="border: 0; border-top: 1px solid #eee; margin: 2rem 0;">
+    <p>Once again, thank you for downloading this file. As I said at the beginning, I'd be glad to help you if you have
+        any questions relating to this plugin. No guarantees, but I'll do my best to assist.</p>
+
+    <p>Regards,<br>Leonard</p>
+
+</main>
+
+</body>
+</html>
