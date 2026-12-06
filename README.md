@@ -7,8 +7,8 @@
 
 If a product is out of stock, customers can subscribe to receive an e-mail when it is available again. Staff manage subscriptions and send (or schedule) restock notifications from admin. Customers can cancel from My Account or via unsubscribe links in e-mail.
 
-Full HTML documentation: [`v4.1.0/readme.html`](v4.1.0/readme.html)  
-Changelog: [`v4.1.0/changelog.txt`](v4.1.0/changelog.txt)
+Full HTML documentation: [`v4.1.0/readme.html`](zc_plugins/BackInStockNotifications/4.1.0/readme.html)  
+Changelog: [`v4.1.0/changelog.txt`](zc_plugins/BackInStockNotifications/4.1.0/changelog.txt)
 
 ---
 
@@ -112,7 +112,7 @@ The old Ceon XHTML placeholder template engine for the storefront subscribe form
 
 ## Changelog
 
-See [`v4.1.0/changelog.txt`](v4.1.0/changelog.txt) for the full history.
+See [`v4.1.0/changelog.txt`](zc_plugins/BackInStockNotifications/4.1.0/changelog.txt) for the full history.
 
 ### v4.1.0 (summary)
 
