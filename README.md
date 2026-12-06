@@ -1,82 +1,138 @@
-# Zen Cart - back in stock notifications - encapsulated plugin version
-back in stock notifications for zc2.1 to zc2.2.2 PHP 8.2 to 8.5 Version: 4.0
+# Back In Stock Notifications
 
-## Functionality
-If a product is out of stock, customers can subscribe / request to receive a notification when that product becomes available again.
-A link is displayed after the "sold out" or "out of stock" banner in the main product listing as well as in the product details page. This follows the same process as the earlier versions.
+**Version:** 4.1.0  
+**Platform:** Zen Cart 2.1.0 through 3.0.0 · PHP 8.3+  
+**Architecture:** Encapsulated plugin (`zc_plugins`), observer-based  
+**Current package:** `zc_plugins/BackInStockNotifications/v4.1.0/`
 
-For the customers account to display unsubscribe options the admin setting Configuration | Customer Details | Customer Product Notifications Status MUST be set to 1
+If a product is out of stock, customers can subscribe to receive an e-mail when it is available again. Staff manage subscriptions and send (or schedule) restock notifications from admin. Customers can cancel from My Account or via unsubscribe links in e-mail.
 
-# Enhancements
-A link is displayed after the "sold out" or "out of stock" banner in the main product listing as well as in the product detils page.
-No core file or template file changes are required.
-The unique (to CEON/Conor) method of building the forms and emails using templates and variable substitutions has been fully retired. It has been rewritten as standard Zen Cart PHP templates (plain markup + zen_draw_form() / zen_image_submit(), no placeholder engine).  See Changelog below.
-Works with Bootstrap template 3.8.0 and Zencart Responsive Classic Redesign 7.1 although the product details page in Classic Redesign is a bit clunky.
+Full HTML documentation: [`v4.1.0/readme.html`](v4.1.0/readme.html)  
+Changelog: [`v4.1.0/changelog.txt`](v4.1.0/changelog.txt)
 
-This version uses the zen_config() function introduced in zc2.3.0 and is included in the plugin files.
+---
 
-Based on BISN version 3.5 by OldNGrey, which was spawned from Torvista's work on v3.2.2
+## Highlights (4.1.0)
 
-## Installation/Upgrade
-This is a plugin version with all files under zc_plugins folder.
-On installation it removes all legacy files as listed in version 3.2.2 and my 3.5 version.
-It cannot detect changes made to zen cart core files such as functions_general.php or template files. These you will have to revert yourself.
-Email templates are copied to the main email folder in the root of the site. They are required to be located there to work. If the email templates have been modified, they will not be overwritten.
-Uninstalling the plugin will not remove any BISN database tables.
+- Encapsulated under `zc_plugins` - **no core or template edits required** for Alpine, ZCA Bootstrap, or Responsive Classic
+- Sold-out notify link via `NOTIFY_ZEN_SOLD_OUT_IMAGE` (appends after Bootstrap’s sold-out button)
+- Subscribe form injected after the active product template (`NOTIFY_MAIN_TEMPLATE_VARS_END_*`) - no product-info template swap
+- Live confirm-e-mail check (Notify Me stays disabled until e-mails match)
+- Optional Google reCAPTCHA via torvista’s plugin (`NOTIFY_BISN_SUBSCRIBE_CAPTCHA_CHECK`)
+- **Throttled cron** (`bisn_cron.php`) for automatic restock e-mails on shared hosts
+- **Install / upgrade only via Plugin Manager -> `ScriptedInstaller`** - no in-page / runtime installer
 
-## Background
-> ### Torvista's notes from v3.2.2
-> This fileset is based on the original CEON version, not the forked ajax version. Neither are supported by the original developers.
+For My Account unsubscribe options, set **Configuration -> Customer Details -> Customer Product Notifications Status** to `1`.
 
-> I've been modifying it for years, multi-language (now included) and attributes handling being the most significant omissions from the original code.
+---
 
-> As a result, this code is hugely different from the plugin version, so always test on a development server: DO NOT drop it into your production server without testing first.
+## Installation / Upgrade
 
-> ### Ceon XHTML template (Torvista notes)
-> This plugin uses a unique (to CEON/Conor) method of building the forms and emails using templates and variable substitutions.
-> Note that the original documentation in the docs folder has NOT been updated, so the file list is out of date.
-> It's complicated to understand/modify, and something that at some point needs replacing by ZC core methods... feel free to have a go and contribute that.
+Schema, configuration, admin pages, `bisn_cron.php`, and e-mail templates are managed **only** by Plugin Manager.
 
-> ## Problems/Ideas
-> Any problems or suggestions: open an issue in GitHub, not in the forum.
+1. Backup the database and any customized files under `email/`.
+2. Place the plugin so this exists:  
+   `zc_plugins/BackInStockNotifications/v4.1.0/manifest.php`
+3. Admin -> **Modules -> Plugin Manager** (or **Plugins -> Plugin Manager**).
+4. **Install** (new) or **Upgrade** (from an earlier version). The installer will:
+   - Create/upgrade the subscriptions table (including `languages_id`)
+   - Install/refresh configuration keys (including cron throttling) and admin menu entries
+   - Copy `bisn_cron.php` to the catalog root
+   - Copy e-mail templates into `email/` (skips customized copies)
+   - Purge leftover unencapsulated drop-in files when found
+5. Enable the plugin if needed.
+6. Configure under **Configuration -> Back In Stock Notifications**.
+7. Manage lists / send mail from **Catalog -> Ceon Back In Stock Notifications**.
 
+Do **not** rely on visiting the admin BISN page or `&check-config=1` to install or upgrade. Those runtime installers were removed in 4.1.0.
+
+Uninstall via Plugin Manager removes configuration, admin pages, matching e-mail templates, `bisn_cron.php`, and **drops the subscriptions table**. Export any lists you need first.
+
+---
+
+## Admin options
+
+| Setting | Default | Purpose |
+| --- | --- | --- |
+| Enable/Disable Back In Stock Notifications | `1` | Master switch |
+| Back in Stock requires login | `0` | Guests vs logged-in only |
+| Send Copy of Subscription E-mails To | store e-mail | Optional copies of subscribe acknowledgements |
+| Send test … E-mails To | store e-mail | Preview / test destination |
+| Enable Automatic Cron Sending | `0` | Master switch for `bisn_cron.php` |
+| Cron Security Key | auto-generated | Required as `?key=` / CLI `key=` |
+| Cron: Max E-mails Per Run | `25` | Cap per cron hit |
+| Cron: Max E-mails Per Hour | `100` | Rolling 60-minute cap (match host SMTP quota) |
+| Cron: Minimum Seconds Between Runs | `300` | Skip if last run was too recent |
+| Cron: Delay Between E-mails (ms) | `100` | Pause between messages to reduce bursts |
+
+When cron is enabled, **Catalog -> Ceon Back In Stock Notifications** shows ready-to-copy wget and CLI examples.
+
+---
+
+## Automatic cron sending
+
+- HTTP: `/bisn_cron.php?key=YOUR_KEY`
+- CLI: `php /path/to/store/bisn_cron.php key=YOUR_KEY`
+- State file: `logs/bisn_cron_state.json`
+- Each successful send deletes those subscription rows immediately so the next hit resumes without duplicates
+- Manual Option 4 sending in admin still works independently
+
+**Shared-host tip:** if the host allows ~100 e-mails/hour, try Max Per Hour `80`, Max Per Run `20`, cron every 15 minutes, minimum interval `300`.
+
+---
+
+## Template / stock notes
+
+- Works with Alpine, ZCA Bootstrap, Responsive Classic, and similar templates without edits
+- Override results/forms by copying plugin `tpl_*.php` files into the active template’s `templates` folder
+- **Show Sold Out Image** controls product-info sold-out vs ATC UI; **Allow Checkout** is cart/checkout only
+- Product ATC should still go through `zen_get_buy_now_button()` so sold-out / BISN behaviour stays consistent with core
+
+---
+
+## Uninstall note (legacy README correction)
+
+Earlier packaging notes said uninstall would not remove BISN database tables. **As of the encapsulated ScriptedInstaller, uninstall drops the subscriptions table.** Export data before uninstalling.
+
+---
+
+## Background / credits
+
+- Original Ceon Back In Stock Notifications (Conor Kerr)
+- Major Zen Cart updates by Torvista (multi-language, attributes, ongoing maintenance)
+- Encapsulated Zen Cart 2.x packaging by OldNGrey (BMH), based on BISN 3.5 / Torvista 3.2.2
+- Additional storefront / Alpine-safe observers, cron throttling, and Plugin Manager–only upgrades by ZenExpert
+
+Upstream: https://github.com/OldNGreyBMR/back_in_stock_notifications  
+Forum plugin ID: 773
+
+The old Ceon XHTML placeholder template engine for the storefront subscribe form has been retired in favour of standard Zen Cart PHP templates (`zen_draw_form` / `zen_image_submit`). Field names, anchors, reCAPTCHA hooks, and language constants are preserved.
+
+---
 
 ## Changelog
-2026-08-22: OldNGrey (BMH)
---------------------------
-Version 4.0  encapsulated plugin
 
-only tested on zc2.1 to zc2.2.2 with templates Bootstrap 3.8.0  and Zencart Responsive Classic Redesign 7.1  and PHP 8.2 to 8.5
+See [`v4.1.0/changelog.txt`](v4.1.0/changelog.txt) for the full history.
 
-The unique (to CEON/Conor) method of building the forms and emails using templates and variable substitutions has been fully retired. It has been rewritten as standard Zen Cart PHP templates (plain markup + zen_draw_form() / zen_image_submit(), no placeholder engine).
+### v4.1.0 (summary)
 
-Preserved 1:1: every id/class/anchor   (#back_in_stock_notification_form, inputLabel, buttonRow, the Account table classes), all field names (cofnospam, notify_me, stay_subscribed_to[]), the reCAPTCHA hook, language constants, and pre-escaped value handling — so your CSS, anchors, POST handlers, and Torvista's reCaptcha plugin work unchanged.
+- Remove runtime / in-page installer (`CeonBISNInstallOrUpgrade`) and admin auto-schema/config upgrades
+- Admin page registration only via `ScriptedInstaller`
+- Cron automation with shared-host throttling
+- Live confirm-e-mail check; Alpine-safe form injection; Bootstrap-safe sold-out link append
 
+### Earlier encapsulated releases
 
-2026-08-20: BMH
----------------
-vesion 3.5
-non-encapsulated version
-updated for zc 2.2.2
-all language file in lang format
+- **4.0.1** - cron + docs + Alpine-safe form path  
+- **4.0.0** - first encapsulated `zc_plugins` package  
 
-2022-08-25: BMH
-updated version number to 3.2.2
-reincluded /modules/ceon_form_bis
-included products_model in admin displays with link to product
-included product_model in emails
-removed redundant fields in email that were never referenced
-declared arrays and variables to comply with PHP8.0
-corrected full date displayed to be "Y:m:d H:i:s"
+### Pre-encapsulation (abbrev.)
 
-16/02/22:
-Bugfix for duplicated subscription links when no login required.
-Removed: /modules/ceon_form_bis as functionality duplicated in observer class
-Modified: observers made auto-loading
-Removed: unnecessary observer loaders
-Bugfix for missing product_model in account BISN listing
-Bugfix for missing image in account BISN listing, Update button
-Modified: language defines
-Removed: modified core file functions_general
-Removed: empty language folders
-Shopfront: miscellaneous IDE recommandations, strict comparisons, short-array syntax
+- **3.5** (BMH, 2026-08-20) - non-encapsulated; lang-format language files; Zen Cart 2.2.2  
+- **3.2.2** (Torvista / BMH) - multi-language, model in admin/emails, PHP 8.0 readiness, observer auto-loading, core `functions_general` dependency removed  
+
+---
+
+## License
+
+GPL (see installer / upstream package).
